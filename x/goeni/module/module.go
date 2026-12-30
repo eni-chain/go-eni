@@ -18,6 +18,7 @@ import (
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 	"github.com/eni-chain/go-eni/app/upgrades"
 	upgradev1 "github.com/eni-chain/go-eni/app/upgrades/v1"
+	upgradev2 "github.com/eni-chain/go-eni/app/upgrades/v2"
 	"github.com/eni-chain/go-eni/precompiles/ed25519Verify"
 	ContractNodeLog "github.com/eni-chain/go-eni/precompiles/nodeLog"
 	"github.com/eni-chain/go-eni/syscontract"
@@ -184,6 +185,9 @@ func (am *AppModule) BeginBlock(goCtx context.Context) error {
 		am.HardForkManager = upgrades.NewHardForkManager(chainID)
 		am.HardForkManager.RegisterHandler(upgradev1.NewTestnetHandler(am.EvmKeeper))
 		am.HardForkManager.RegisterHandler(upgradev1.NewMainnetHandler(am.EvmKeeper))
+		if upgradev2.Enabled() {
+			am.HardForkManager.RegisterHandler(upgradev2.NewMainnetHandler(am.EvmKeeper))
+		}
 		am.forkInitialized = true
 		ctx.Logger().Info("[HardFork] HardForkManager initialized and handlers registered")
 	}
